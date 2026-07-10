@@ -208,7 +208,7 @@ def predict():
             'Car Ownership': 'Yes' if own_car == 'Y' else 'No',
             'Realty Ownership': 'Yes' if own_realty == 'Y' else 'No',
             'Children Count': cnt_children,
-            'Annual Income': f"${amt_income:,.2f}",
+            'Annual Income': f"{amt_income:,.2f}",
             'Education': education,
             'Employment Status': 'Unemployed' if employment_status == 'Unemployed' else f"Employed ({emp_years:.1f} years)",
             'Age': f"{int(age_years)} years"
