@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Applicant Processing - AURA CREDIT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Premium Banking Navigation -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand" id="brand-logo">
+      <span class="brand-icon">💳</span>
+      <span>AURA CREDIT</span>
+    </a>
+    <div class="navbar-menu">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('predict') }}" class="nav-link">Single Predict</a>
+      <a href="{{ url_for('batch') }}" class="nav-link active">Batch Predict</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    
+    <div class="card">
+      <h1 class="card-title">Batch CSV Prediction Portal</h1>
+      <p class="card-subtitle">Upload a list of multiple applicants in CSV format to calculate risk estimates in bulk.</p>
+      
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Batch Prediction Form -->
+      <form action="{{ url_for('batch') }}" method="POST" enctype="multipart/form-data" id="batch-form" style="margin-bottom: 2rem;">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--card-border); padding: 3rem 2rem; border-radius: 12px; background-color: rgba(15, 23, 42, 0.2); transition: all 0.25s ease;" onmouseover="this.style.borderColor='var(--secondary-color)';" onmouseout="this.style.borderColor='var(--card-border)';">
+          
+          <div style="font-size: 3rem; margin-bottom: 1rem;">📤</div>
+          <span style="font-weight: 500; font-size: 1.1rem; color: var(--text-primary);" id="batch_file_label">Select or Drag CSV file here</span>
+          <span style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">File limit: 16 MB. Extension: .csv</span>
+          
+          <input type="file" name="file" id="batch_file_input" accept=".csv" style="display: none;" required>
+          <label for="batch_file_input" class="btn btn-outline" style="cursor: pointer;">Choose File</label>
+          
+          <button class="btn btn-primary" type="submit" id="btn-submit-batch" style="margin-top: 2rem; width: 220px;">Run Batch Process</button>
+        </div>
+      </form>
+
+      <!-- Batch summary outputs -->
+      {% if summary %}
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--card-border);">
+          <h2 class="card-title">Evaluation Summary Metrics</h2>
+          
+          <div class="batch-results-summary">
+            <div class="metric-card">
+              <div class="metric-val total">{{ summary.total }}</div>
+              <div class="form-label" style="margin-top: 0.25rem;">Total Evaluated</div>
+            </div>
+            
+            <div class="metric-card">
+              <div class="metric-val approved">{{ summary.approved }} ({{ summary.approved_pct }}%)</div>
+              <div class="form-label" style="margin-top: 0.25rem;">Approved Likely</div>
+            </div>
+            
+            <div class="metric-card">
+              <div class="metric-val rejected">{{ summary.rejected }} ({{ (100 - summary.approved_pct)|round(2) }}%)</div>
+              <div class="form-label" style="margin-top: 0.25rem;">High Risk / Rejection</div>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; margin-bottom: 1rem;">
+            <a href="{{ url_for('batch') }}" class="btn btn-outline">Clear Results</a>
+            <a href="{{ url_for('download_file_route', filename=summary.download_file) }}" class="btn btn-success" id="btn-download-batch">📥 Download Predicted CSV File</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Specifications Guide -->
+      <div style="margin-top: 3rem; background-color: rgba(15, 23, 42, 0.4); padding: 1.5rem; border-radius: 10px; border: 1px solid var(--card-border);">
+        <h3 style="font-family: var(--font-logo); font-size: 1.1rem; margin-bottom: 0.75rem;">Required CSV Upload Headers Schema</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          To allow evaluation, your uploaded Excel-derived CSV must have columns representing these raw features EXACTLY (capitalization sensitive):
+        </p>
+        <code style="display: block; background-color: rgba(15, 23, 42, 0.9); padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; overflow-x: auto; color: #a5f3fc; border: 1px solid #164e63;">
+          CODE_GENDER, FLAG_OWN_CAR, FLAG_OWN_REALTY, CNT_CHILDREN, AMT_INCOME_TOTAL, NAME_INCOME_TYPE, NAME_EDUCATION_TYPE, NAME_FAMILY_STATUS, NAME_HOUSING_TYPE, DAYS_BIRTH, DAYS_EMPLOYED, FLAG_WORK_PHONE, FLAG_PHONE, FLAG_EMAIL, OCCUPATION_TYPE, CNT_FAM_MEMBERS
+        </code>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.75rem;">
+          * Note: <code>ID</code> can be included; if not, IDs are assigned automatically to locate row results. Unknown categorical records will be automatically handled.
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Legal Disclaimer -->
+    <footer class="disclaimer">
+      Disclaimer: This prediction platform serves as a machine learning-based credit eligibility check and does not constitute an official credit offer or financial decision by AURA CREDIT or its banking affiliates.
+    </footer>
+
+  </div>
+
+  <footer class="footer">
+    &copy; 2026 AURA CREDIT Systems. All rights reserved.
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

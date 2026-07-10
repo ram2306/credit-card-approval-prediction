@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Card Approval Prediction System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Premium Banking Navigation -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand" id="brand-logo">
+      <span class="brand-icon">💳</span>
+      <span>AURA CREDIT</span>
+    </a>
+    <div class="navbar-menu">
+      <a href="{{ url_for('index') }}" class="nav-link active">Home</a>
+      <a href="{{ url_for('predict') }}" class="nav-link">Single Predict</a>
+      <a href="{{ url_for('batch') }}" class="nav-link">Batch Predict</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    
+    <!-- Hero intro section -->
+    <header class="hero">
+      <h1>Intelligent Credit Risk Assessments</h1>
+      <p>Analyze applicant socio-economic attributes, demographics, and employment history instantly to determine credit-card risk classification using audited machine learning pipelines.</p>
+      
+      <div class="btn-group">
+        <a href="{{ url_for('predict') }}" class="btn btn-primary" id="btn-start-predict">Start Prediction</a>
+        <a href="{{ url_for('batch') }}" class="btn btn-outline" id="btn-batch-predict">Batch CSV Upload</a>
+      </div>
+    </header>
+
+    <!-- Project Features grid -->
+    <section class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">🔍</div>
+        <h3>Target Engineering</h3>
+        <p>Credit worthiness class derived from actual delinquency indicators over 60 months of historical borrower payment records.</p>
+      </div>
+      
+      <div class="feature-item">
+        <div class="feature-icon">⚙️</div>
+        <h3>Secure Pipelines</h3>
+        <p>Features scaled and categorical inputs one-hot encoded inside a strict scikit-learn pipeline, preventing target leakage.</p>
+      </div>
+      
+      <div class="feature-item">
+        <div class="feature-icon">🏆</div>
+        <h3>Model Compare</h3>
+        <p>Evaluated using Logistic Regression, Decision Trees, Random Forests, and XGBoost, selecting the best F1 performance.</p>
+      </div>
+    </section>
+
+    <!-- System Model Status Information -->
+    <div class="card" style="margin-top: 3rem;">
+      <h2 class="card-title">Model Deployment Status</h2>
+      {% if model_loaded %}
+        <p>Backend model is currently <strong style="color: var(--success-color);">ONLINE</strong>.</p>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem;">
+          Using <strong>Decision Tree Classifier</strong> as the optimal credit eligibility predictor.
+        </p>
+      {% else %}
+        <p>Backend model status: <strong style="color: var(--danger-color);">OFFLINE</strong>.</p>
+        <div class="alert alert-danger" style="margin-top: 1rem;">
+          <strong>Error loading model:</strong> {{ load_error }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Legal Disclaimer -->
+    <footer class="disclaimer">
+      Disclaimer: This prediction platform serves as a machine learning-based credit eligibility check and does not constitute an official credit offer or financial decision by AURA CREDIT or its banking affiliates.
+    </footer>
+
+  </div>
+
+  <footer class="footer">
+    &copy; 2026 AURA CREDIT Systems. All rights reserved.
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application evaluation response - AURA CREDIT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Premium Banking Navigation -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand" id="brand-logo">
+      <span class="brand-icon">💳</span>
+      <span>AURA CREDIT</span>
+    </a>
+    <div class="navbar-menu">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('predict') }}" class="nav-link active">Single Predict</a>
+      <a href="{{ url_for('batch') }}" class="nav-link">Batch Predict</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    
+    <div class="card">
+      <h1 class="card-title">Eligibility Evaluation Output</h1>
+      <p class="card-subtitle">Scoring executed using Decision Tree classifier model pipeline.</p>
+      
+      <!-- Prediction result banner card -->
+      {% if pred.predicted_class == 0 %}
+        <div class="result-box approved" id="response-box-approved">
+          <div class="result-icon">🟢</div>
+          <div class="result-badge">Approval Likely</div>
+          <p class="result-summary">The applicant profile exhibits positive socio-demographic stability indicators with a low delinquency risk rating.</p>
+        </div>
+      {% else %}
+        <div class="result-box rejected" id="response-box-rejected">
+          <div class="result-icon">🔴</div>
+          <div class="result-badge">High Risk / Rejection Likely</div>
+          <p class="result-summary">The model has identified elements correlating with an elevated risk of payment delinquency. Application review or deposit verification is recommended.</p>
+        </div>
+      {% endif %}
+
+      <!-- Probability score indicator details -->
+      {% if pred.prob_approval is not none %}
+        <div class="probability-section">
+          <h3>Calculated Probability Levels</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Calculated by the decision boundaries in model: <strong>{{ pred.model_name }}</strong>.
+          </p>
+          
+          <!-- Approval probability -->
+          <div class="prob-metric">
+            <div class="prob-label">
+              <span>Likelihood of Approval (Low Risk)</span>
+              <span>{{ pred.prob_approval | round(2) }}%</span>
+            </div>
+            <div class="prob-bar">
+              <div class="prob-fill approval" style="width: {{ pred.prob_approval }}%;"></div>
+            </div>
+          </div>
+
+          <!-- Rejection probability -->
+          <div class="prob-metric">
+            <div class="prob-label">
+              <span>Likelihood of Delinquency (High Risk)</span>
+              <span>{{ pred.prob_rejection | round(2) }}%</span>
+            </div>
+            <div class="prob-bar">
+              <div class="prob-fill rejection" style="width: {{ pred.prob_rejection }}%;"></div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Applicant profile review summary -->
+      <div style="margin-top: 2.5rem;">
+        <h3 style="font-family: var(--font-logo); font-size: 1.155rem; margin-bottom: 1rem; border-bottom: 1px solid var(--card-border); padding-bottom: 0.5rem;">
+          Applicant Profile Summary
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.9rem;">
+          {% for label, val in inputs.items() %}
+            <div style="background-color: rgba(15, 23, 42, 0.3); padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--card-border);">
+              <div style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.25rem;">{{ label }}</div>
+              <div style="font-weight: 600;">{{ val }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div style="margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center;">
+        <a href="{{ url_for('index') }}" class="btn btn-outline">Return Home</a>
+        <a href="{{ url_for('predict') }}" class="btn btn-primary">Test Another Applicant</a>
+      </div>
+      
+    </div>
+
+    <!-- Legal Disclaimer -->
+    <footer class="disclaimer">
+      Disclaimer: This prediction platform serves as a machine learning-based credit eligibility check and does not constitute an official credit offer or financial decision by AURA CREDIT or its banking affiliates.
+    </footer>
+
+  </div>
+
+  <footer class="footer">
+    &copy; 2026 AURA CREDIT Systems. All rights reserved.
+  </footer>
+
+</body>
+</html>
